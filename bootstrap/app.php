@@ -3,6 +3,9 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Infra\Shared\Console\Commands\MakeActionCommand;
+use Infra\Shared\Console\Commands\MakeDomainCommand;
+use Infra\Shared\Console\Commands\MakeDtoCommand;
 use Infra\Shared\Exceptions\ApiExceptionRenderer;
 use Infra\Shared\Http\Middleware\ForceJsonResponse;
 use Infra\Shared\Http\Middleware\SecurityHeaders;
@@ -15,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         apiPrefix: 'api/v1',
     )
+    ->withCommands([
+        MakeDomainCommand::class,
+        MakeActionCommand::class,
+        MakeDtoCommand::class,
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         // Proxies come from config/trustedproxy.php, hosts from config/security.php.
         $middleware->trustProxies();

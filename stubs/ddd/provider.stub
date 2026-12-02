@@ -1,0 +1,17 @@
+<?php
+
+namespace Infra\{{ Context }}\Providers;
+
+use Domain\{{ Context }}\Contracts\{{ Context }}Repository;
+use Illuminate\Support\ServiceProvider;
+use Infra\{{ Context }}\Repositories\Eloquent{{ Context }}Repository;
+
+final class {{ Context }}ServiceProvider extends ServiceProvider
+{
+    /**
+     * @var array<class-string, class-string>
+     */
+    public array $bindings = [
+        {{ Context }}Repository::class => Eloquent{{ Context }}Repository::class,
+    ];
+}

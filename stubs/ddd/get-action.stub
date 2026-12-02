@@ -1,0 +1,20 @@
+<?php
+
+namespace Domain\{{ Context }}\Actions;
+
+use Domain\{{ Context }}\Contracts\{{ Context }}Repository;
+use Domain\{{ Context }}\Data\{{ Context }}Data;
+use Domain\{{ Context }}\Exceptions\{{ Context }}NotFoundException;
+
+final readonly class Get{{ Context }}Action
+{
+    public function __construct(private {{ Context }}Repository ${{ contextPlural }}) {}
+
+    /**
+     * @throws {{ Context }}NotFoundException
+     */
+    public function execute(int $id): {{ Context }}Data
+    {
+        return $this->{{ contextPlural }}->findById($id) ?? throw {{ Context }}NotFoundException::make();
+    }
+}

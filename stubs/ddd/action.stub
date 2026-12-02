@@ -1,0 +1,15 @@
+<?php
+
+namespace Domain\{{ Context }}\Actions;
+
+final readonly class {{ Name }}Action
+{
+    public function __construct(
+        // Inject Domain\{{ Context }}\Contracts\* here, never Infra classes.
+    ) {}
+
+    public function execute(): void
+    {
+        //
+    }
+}

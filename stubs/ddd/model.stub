@@ -1,0 +1,23 @@
+<?php
+
+namespace Infra\{{ Context }}\Models;
+
+use Illuminate\Support\Carbon;
+use Infra\Shared\Models\BaseModel;
+
+/**
+ * @property int $id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+class {{ Context }} extends BaseModel
+{
+    protected $table = '{{ table }}';
+
+    /**
+     * Columns clients may set. Never list role, owner, status or money columns here.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [];
+}

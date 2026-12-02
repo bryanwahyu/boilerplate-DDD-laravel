@@ -14,7 +14,7 @@ use SplFileInfo;
  */
 final class LayerTest extends TestCase
 {
-    private const FORBIDDEN_IN_DOMAIN = ['Illuminate\\', 'Laravel\\', 'Infra\\', 'App\\', 'Symfony\\', 'Database\\'];
+    public const FORBIDDEN_IN_DOMAIN = ['Illuminate\\', 'Laravel\\', 'Infra\\', 'App\\', 'Symfony\\', 'Database\\'];
 
     private const FORBIDDEN_HELPERS = ['app(', 'config(', 'env(', 'now(', 'request(', 'auth(', 'cache(', 'logger('];
 

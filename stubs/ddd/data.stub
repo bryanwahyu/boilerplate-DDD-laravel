@@ -1,0 +1,14 @@
+<?php
+
+namespace Domain\{{ Context }}\Data;
+
+use DateTimeImmutable;
+use Domain\Shared\Data\Data;
+
+final readonly class {{ Context }}Data extends Data
+{
+    public function __construct(
+        public int $id,
+        public DateTimeImmutable $createdAt,
+    ) {}
+}

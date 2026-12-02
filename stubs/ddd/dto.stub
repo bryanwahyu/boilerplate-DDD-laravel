@@ -1,0 +1,12 @@
+<?php
+
+namespace Domain\{{ Context }}\Data;
+
+use Domain\Shared\Data\Data;
+
+final readonly class {{ Name }}Data extends Data
+{
+    public function __construct(
+        // public string $example,
+    ) {}
+}

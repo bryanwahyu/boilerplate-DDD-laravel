@@ -1,0 +1,15 @@
+<?php
+
+namespace Infra\{{ Context }}\Http\Controllers;
+
+use Domain\{{ Context }}\Actions\Get{{ Context }}Action;
+use Illuminate\Http\JsonResponse;
+use Infra\Shared\Controllers\BaseController;
+
+final class {{ Context }}Controller extends BaseController
+{
+    public function show(int $id, Get{{ Context }}Action $action): JsonResponse
+    {
+        return $this->resolveForSuccessResponseWith('{{ Label }} retrieved.', $action->execute($id));
+    }
+}

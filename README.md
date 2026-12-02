@@ -86,11 +86,33 @@ The Auth and User contexts are working examples. `tests/Unit/Domain/LoginActionT
 
 ### Adding a context
 
-1. `src/Domain/Order/{Actions,Contracts,Data,Exceptions}`
-2. `src/Infra/Order/{Models,Repositories,Http/Controllers,Http/Requests,Providers}`
-3. Bind contracts in `Infra\Order\Providers\OrderServiceProvider` and add it to `bootstrap/providers.php`.
-4. Register routes in `routes/api/v1.php`.
-5. Models extend `BaseModel` and declare `$fillable`. Never list role, permission or balance columns there.
+```bash
+php artisan make:domain Order                  # whole bounded context
+php artisan make:action Order PlaceOrder       # another use case  -> Domain/Order/Actions/PlaceOrderAction.php
+php artisan make:dto Order PlaceOrder          # another DTO       -> Domain/Order/Data/PlaceOrderData.php
+```
+
+`make:domain Order` creates:
+
+```
+src/Domain/Order/Data/OrderData.php
+src/Domain/Order/Contracts/OrderRepository.php
+src/Domain/Order/Actions/GetOrderAction.php
+src/Domain/Order/Exceptions/OrderNotFoundException.php
+src/Infra/Order/Models/Order.php
+src/Infra/Order/Repositories/EloquentOrderRepository.php
+src/Infra/Order/Http/Controllers/OrderController.php
+src/Infra/Order/Providers/OrderServiceProvider.php    (registered in bootstrap/providers.php)
+database/migrations/<timestamp>_create_orders_table.php
+```
+
+Existing files are never overwritten unless you pass `--force`. The generated code passes Pint, PHPStan level 9 and the layer test. Then:
+
+1. Add the route it prints to `routes/api/v1.php`.
+2. Document the route in `docs/openapi.yaml` and run `npm run generate` in `sdk/typescript`.
+3. Add columns to the migration, the model's `$fillable` and the DTO. Never list role, owner, status or money columns in `$fillable`.
+
+Stubs live in `stubs/ddd/`. Edit them to change what gets generated.
 
 ## Response format
 

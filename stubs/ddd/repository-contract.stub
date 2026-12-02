@@ -1,0 +1,10 @@
+<?php
+
+namespace Domain\{{ Context }}\Contracts;
+
+use Domain\{{ Context }}\Data\{{ Context }}Data;
+
+interface {{ Context }}Repository
+{
+    public function findById(int $id): ?{{ Context }}Data;
+}

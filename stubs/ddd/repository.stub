@@ -1,0 +1,25 @@
+<?php
+
+namespace Infra\{{ Context }}\Repositories;
+
+use Domain\{{ Context }}\Contracts\{{ Context }}Repository;
+use Domain\{{ Context }}\Data\{{ Context }}Data;
+use Infra\{{ Context }}\Models\{{ Context }};
+
+final class Eloquent{{ Context }}Repository implements {{ Context }}Repository
+{
+    public function findById(int $id): ?{{ Context }}Data
+    {
+        ${{ context }} = {{ Context }}::query()->find($id);
+
+        return ${{ context }} instanceof {{ Context }} ? self::toData(${{ context }}) : null;
+    }
+
+    public static function toData({{ Context }} ${{ context }}): {{ Context }}Data
+    {
+        return new {{ Context }}Data(
+            id: ${{ context }}->id,
+            createdAt: (${{ context }}->created_at ?? now())->toDateTimeImmutable(),
+        );
+    }
+}
