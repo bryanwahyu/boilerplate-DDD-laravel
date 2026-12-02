@@ -20,6 +20,8 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Never load a cached production config (and its real DB) during tests. -->
+        <env name="APP_CONFIG_CACHE" value="bootstrap/cache/config.testing.php" force="true"/>
         <env name="APP_KEY" value="base64:dGVzdGluZy1vbmx5LWtleS1kby1ub3QtdXNlLTMyYiE="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

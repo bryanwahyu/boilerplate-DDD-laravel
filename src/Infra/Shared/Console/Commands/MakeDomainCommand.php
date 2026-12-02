@@ -52,6 +52,7 @@ final class MakeDomainCommand extends DddGeneratorCommand
             "Route: Route::get('{$table}/{id}', [\\Infra\\{$context}\\Http\\Controllers\\{$context}Controller::class, 'show'])->middleware('auth:api'); in routes/api/v1.php",
             'Document it in docs/openapi.yaml (the OpenApiTest fails until you do)',
             "Add columns to the migration, the model's \$fillable and {$context}Data",
+            'If records belong to a user, scope every lookup to the owner (see docs/tutorial.md)',
             'php artisan migrate',
         ]);
 

@@ -4,6 +4,19 @@ API-first Laravel 13 starter with a Domain / Infra split, Passport tokens, secur
 
 Requirements: PHP 8.3+, Composer 2, MySQL 8 (or SQLite for local work).
 
+## Documentation
+
+| Guide | |
+|-------|---|
+| [Getting started](docs/getting-started.md) | Setup, first requests, everyday commands |
+| [Architecture](docs/architecture.md) | Layers, building blocks, rules |
+| [Tutorial: build a feature](docs/tutorial.md) | An Orders context end to end, with tests |
+| [API conventions](docs/api.md) | Envelope, errors, auth, rate limits, CORS |
+| [Testing](docs/testing.md) | Test kinds, guard tests, PHPStan level 9 tips |
+| [Security](docs/security.md) | Defaults, your checklist, key rotation |
+| [Deployment](docs/deployment.md) | Docker image, secrets, migrations, Octane |
+| [Configuration](docs/configuration.md) | Every environment variable |
+
 ## Setup
 
 ```bash
@@ -155,6 +168,6 @@ When you add an endpoint: add the route, document it in `docs/openapi.yaml`, run
 - Trusted proxies and hosts come from `TRUSTED_PROXIES` / `TRUSTED_HOSTS`.
 - The container runs as a non-root user, with `expose_php=Off`, and refuses to start without `APP_KEY` or with `APP_DEBUG=true` in production.
 
-## Reporting a vulnerability
+## Contributing and security reports
 
-Do not open a public issue. Contact the maintainers privately.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
