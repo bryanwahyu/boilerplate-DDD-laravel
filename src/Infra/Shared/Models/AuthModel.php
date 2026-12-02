@@ -2,28 +2,41 @@
 
 namespace Infra\Shared\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 
-
-class AuthModel extends Authenticatable
+/**
+ * Base for authenticatable models (users, admins...).
+ *
+ * Like BaseModel, all attributes are guarded: subclasses list $fillable.
+ * Never make role / permission / verification columns fillable.
+ *
+ * @property int $id
+ */
+abstract class AuthModel extends Authenticatable implements OAuthenticatable
 {
-    use HasApiTokens, HasFactory,Notifiable;
+    use HasApiTokens, Notifiable;
 
-    protected $guarded = ['id'];
-
-    protected $casts = [
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
-        'email_verified_at' => 'datetime',
-    ];
-
+    /**
+     * @var list<string>
+     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
 }

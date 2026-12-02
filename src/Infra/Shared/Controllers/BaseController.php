@@ -1,13 +1,32 @@
 <?php
+
 namespace Infra\Shared\Controllers;
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
-use Illuminate\Routing\Controller as firstController;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 use Infra\Shared\Concerns\InteractsWithResponse;
+use Infra\Shared\Models\AuthModel;
 
-class BaseController extends firstController
+abstract class BaseController extends Controller
 {
-    use AuthorizesRequests, DispatchesJobs, ValidatesRequests,InteractsWithResponse;
+    use AuthorizesRequests, InteractsWithResponse, ValidatesRequests;
+
+    /**
+     * The authenticated user, typed. Throws 401 if the route forgot its auth middleware.
+     *
+     * @throws AuthenticationException
+     */
+    protected function authenticatedUser(Request $request): AuthModel
+    {
+        $user = $request->user();
+
+        if (! $user instanceof AuthModel) {
+            throw new AuthenticationException;
+        }
+
+        return $user;
+    }
 }

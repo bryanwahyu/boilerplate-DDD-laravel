@@ -2,17 +2,25 @@
 
 namespace Infra\Shared\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class BaseModel extends Model
+/**
+ * Base for domain models.
+ *
+ * Every attribute is guarded by default: each model must list its own
+ * $fillable, so new columns (role, is_admin, balance...) are never
+ * mass-assignable by accident.
+ */
+abstract class BaseModel extends Model
 {
-    use HasFactory;
-
-    protected $guarded = ['id'];
-
-    protected $casts = [
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
-    ];
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
 }

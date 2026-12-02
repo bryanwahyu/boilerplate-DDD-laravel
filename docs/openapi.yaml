@@ -1,0 +1,261 @@
+openapi: 3.0.3
+info:
+  title: DDD Boilerplate API
+  version: 1.0.0
+  description: |
+    Every response uses the same envelope: `success`, `message`, `code`, `data`
+    (plus `meta` on paginated lists). Authenticate with a Bearer token from
+    `POST /auth/login`.
+servers:
+  - url: /api/v1
+    description: Same host that serves this file
+
+tags:
+  - name: Docs
+  - name: Auth
+  - name: User
+
+paths:
+  /openapi.yaml:
+    get:
+      tags: [Docs]
+      operationId: getOpenApiSpec
+      summary: This document
+      security: []
+      responses:
+        '200':
+          description: OpenAPI 3 document
+          content:
+            application/yaml:
+              schema:
+                type: string
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Exchange e-mail and password for an access token
+      description: Rate limited per e-mail+IP and per IP. Wrong password and unknown e-mail return the same 401.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '201':
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Revoke the current access token
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptySuccessResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+  /me:
+    get:
+      tags: [User]
+      operationId: getProfile
+      summary: The authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  responses:
+    Unauthenticated:
+      description: Missing, invalid, expired or revoked token, or wrong credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ValidationFailed:
+      description: The request body is invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationErrorResponse'
+    TooManyRequests:
+      description: Rate limit hit. Retry after the number of seconds in Retry-After.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password, device_name]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          format: password
+          maxLength: 255
+        device_name:
+          type: string
+          maxLength: 100
+          description: Label for the token, e.g. "iPhone 15" or "web".
+
+    AuthToken:
+      type: object
+      additionalProperties: false
+      required: [access_token, expires_at, token_type]
+      properties:
+        access_token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+        token_type:
+          type: string
+          enum: [Bearer]
+
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, name, email, email_verified_at, created_at]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        email_verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    AuthTokenResponse:
+      type: object
+      additionalProperties: false
+      required: [success, message, code, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        message:
+          type: string
+        code:
+          type: integer
+        data:
+          $ref: '#/components/schemas/AuthToken'
+
+    UserResponse:
+      type: object
+      additionalProperties: false
+      required: [success, message, code, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        message:
+          type: string
+        code:
+          type: integer
+        data:
+          $ref: '#/components/schemas/User'
+
+    EmptySuccessResponse:
+      type: object
+      additionalProperties: false
+      required: [success, message, code, data]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        message:
+          type: string
+        code:
+          type: integer
+        data:
+          nullable: true
+          type: object
+          maxProperties: 0
+
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [success, message, code, data]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        message:
+          type: string
+        code:
+          type: integer
+        data:
+          description: Empty, except in debug mode where 500s include exception details.
+          anyOf:
+            - type: array
+              maxItems: 0
+            - type: object
+
+    ValidationErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [success, message, code, data]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        message:
+          type: string
+        code:
+          type: integer
+          enum: [422]
+        data:
+          type: object
+          description: Field name => list of messages.
+          additionalProperties:
+            type: array
+            items:
+              type: string

@@ -1,0 +1,36 @@
+# Publishes the TypeScript SDK to npm as a public package.
+# Trigger: push a tag like sdk-v1.2.0 (it must match sdk/typescript/package.json "version").
+# Needs the repository secret NPM_TOKEN (an npm automation token with publish rights on the scope).
+name: SDK release
+
+on:
+  push:
+    tags: ['sdk-v*']
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk/typescript
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Tag matches package version
+        run: test "sdk-v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+
+      - run: npm ci
+      - run: npm run generate && git diff --exit-code src/schema.ts
+      - run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
