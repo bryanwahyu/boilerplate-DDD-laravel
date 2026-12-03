@@ -4,12 +4,12 @@
 FROM php:8.4-cli-bookworm AS base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libbrotli-dev libicu-dev libzip-dev unzip curl \
+        libbrotli-dev libicu-dev libssl-dev libzip-dev unzip curl \
     && docker-php-ext-install -j"$(nproc)" bcmath intl opcache pcntl pdo_mysql zip \
     && pecl install swoole redis \
     && docker-php-ext-enable swoole redis \
-    && apt-get purge -y --auto-remove libicu-dev libzip-dev libbrotli-dev \
-    && apt-get install -y --no-install-recommends libicu72 libzip4 libbrotli1 \
+    && apt-get purge -y --auto-remove libicu-dev libssl-dev libzip-dev libbrotli-dev \
+    && apt-get install -y --no-install-recommends libicu72 libssl3 libzip4 libbrotli1 \
     && rm -rf /var/lib/apt/lists/* /tmp/pear
 
 COPY docker/php/production.ini /usr/local/etc/php/conf.d/zz-production.ini
