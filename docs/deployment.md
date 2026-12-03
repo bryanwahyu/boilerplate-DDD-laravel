@@ -39,7 +39,7 @@ docker run -d --name api -p 127.0.0.1:8000:8000 \
 
 Use your platform's secret store (Kubernetes Secrets, AWS Secrets Manager, Docker secrets) rather than plain `-e` flags in shell history.
 
-`docker/entrypoint.sh` stops the container if `APP_KEY` is empty or if `APP_DEBUG=true` in production, then runs `php artisan optimize` (config, route and event caches) and starts Octane on port 8000.
+`docker/entrypoint.sh` stops the container if `APP_KEY` is empty or if `APP_DEBUG` is on and `APP_ENV` is not `local`, then runs `php artisan optimize` (config, route and event caches) and starts Octane on port 8000.
 
 ## First deploy
 

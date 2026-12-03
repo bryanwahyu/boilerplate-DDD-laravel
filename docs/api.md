@@ -1,6 +1,6 @@
 # API conventions
 
-Base URL: `https://<host>/api/v1`. The full contract is [`openapi.yaml`](openapi.yaml), also served at `GET /api/v1/openapi.yaml` (turn off with `API_DOCS_PUBLIC=false`).
+Base URL: `https://<host>/api/v1`. The full contract is [`openapi.yaml`](openapi.yaml), also served at `GET /api/v1/openapi.yaml` (off by default in production, set with `API_DOCS_PUBLIC`).
 
 ## Requests
 
@@ -88,7 +88,7 @@ Tokens are Passport personal access tokens (JWT, signed with the RSA key pair).
 | Call | Send `Authorization: Bearer <access_token>` |
 | Log out | `POST /auth/logout`. Revokes the token used for the call. |
 
-Tokens last `PASSPORT_PERSONAL_TOKEN_TTL` days (30 by default). There is no refresh on `/auth/login` tokens: log in again after `expires_at`. `POST /oauth/token` is the standard OAuth2 endpoint for clients you create with `php artisan passport:client`.
+Tokens last `PASSPORT_PERSONAL_TOKEN_TTL` days (7 by default). There is no refresh on `/auth/login` tokens: log in again after `expires_at`. `POST /oauth/token` is the standard OAuth2 endpoint for clients you create with `php artisan passport:client`.
 
 Wrong password and unknown e-mail get the same 401 response, in about the same time.
 
@@ -96,7 +96,7 @@ Wrong password and unknown e-mail get the same 401 response, in about the same t
 
 | Limiter | Applies to | Limit |
 |---------|-----------|-------|
-| `auth` | `POST /auth/login`, `POST /oauth/token` | `RATE_LIMIT_AUTH` per minute (5) per e-mail and IP, and 4 times that per IP |
+| `auth` | `POST /auth/login`, `POST /oauth/token` | `RATE_LIMIT_AUTH` per minute (5) per e-mail and IP, 4 times that per IP, and `RATE_LIMIT_AUTH_ACCOUNT` per hour (20) per e-mail from any IP |
 | `api` | Every API route | `RATE_LIMIT_API` per minute (60) per user, or per IP when logged out |
 
 Responses carry `X-RateLimit-Limit` and `X-RateLimit-Remaining`. A 429 carries `Retry-After` in seconds. All three are exposed to browsers through CORS.
