@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -68,3 +68,16 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Catches base-image bumps (PHP, Swoole, extensions) that the PHP matrix above never builds.
+      - name: Build production image
+        run: docker build --target runtime --tag app:ci .
+
+      - name: Image runs PHP with the required extensions
+        run: docker run --rm --entrypoint php app:ci -r 'foreach (["swoole","redis","pdo_mysql","intl","bcmath","pcntl","zip"] as $e) { extension_loaded($e) || exit(fwrite(STDERR, "missing $e\n")); } echo PHP_VERSION, PHP_EOL;'

@@ -7,6 +7,11 @@ updates:
     groups:
       laravel:
         patterns: ["laravel/*"]
+    ignore:
+      # PHPUnit 13 needs PHP 8.4; the project still supports PHP 8.3 (composer.json, CI matrix).
+      # Remove when PHP 8.3 support is dropped.
+      - dependency-name: "phpunit/phpunit"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /
     schedule:
