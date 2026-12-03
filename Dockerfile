@@ -3,9 +3,10 @@
 # ---- base: PHP runtime + extensions -------------------------------------------
 FROM php:8.6-cli-bookworm AS base
 
+# OPcache is built into PHP since 8.5: no docker-php-ext-install for it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libbrotli-dev libicu-dev libssl-dev libzip-dev unzip curl \
-    && docker-php-ext-install -j"$(nproc)" bcmath intl opcache pcntl pdo_mysql zip \
+    && docker-php-ext-install -j"$(nproc)" bcmath intl pcntl pdo_mysql zip \
     && pecl install swoole redis \
     && docker-php-ext-enable swoole redis \
     && apt-get purge -y --auto-remove libicu-dev libssl-dev libzip-dev libbrotli-dev \
