@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- base: PHP runtime + extensions -------------------------------------------
-FROM php:8.4-cli-bookworm AS base
+FROM php:8.6-cli-bookworm AS base
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libbrotli-dev libicu-dev libssl-dev libzip-dev unzip curl \
