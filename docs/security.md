@@ -27,7 +27,7 @@ Rotation invalidates every issued token, so all users log in again. Deployments 
 
 ### Abuse
 
-- `auth` limiter on login and `/oauth/token`: 5 per minute per e-mail and IP, 20 per minute per IP.
+- `auth` limiter on login and `/oauth/token`: 5 per minute per e-mail and IP, 20 per minute per IP, and 20 per hour per e-mail from any IP (stops brute force spread over many addresses; an attacker can use it to lock one account out for up to an hour).
 - `api` limiter on every API route: 60 per minute per user or IP.
 
 ### Input and data
@@ -51,7 +51,7 @@ Rotation invalidates every issued token, so all users log in again. Deployments 
 - Password rules: 12+ characters, mixed case, numbers, symbols, and not found in known breaches (`Password::defaults()`). Apply them with `Password::defaults()` in your registration and password-change requests.
 - `migrate:fresh`, `migrate:reset`, `db:wipe` and other destructive commands are blocked.
 - Session cookies are `Secure` and sessions are encrypted.
-- The container refuses to start with `APP_DEBUG=true` or without `APP_KEY`.
+- The container refuses to start without `APP_KEY`, or with `APP_DEBUG` on outside `APP_ENV=local`.
 
 ### Container
 
@@ -74,7 +74,7 @@ Rotation invalidates every issued token, so all users log in again. Deployments 
 - Scope every lookup of user-owned data to the owner (see the [tutorial](tutorial.md#5-domain-exception-and-actions)).
 - Use `Password::defaults()` in every request that sets a password.
 - Back up the database and test the restore.
-- Decide whether `/api/v1/openapi.yaml` should be public (`API_DOCS_PUBLIC`).
+- Decide whether `/api/v1/openapi.yaml` should be public (`API_DOCS_PUBLIC`, off by default in production).
 
 ## Before each release
 

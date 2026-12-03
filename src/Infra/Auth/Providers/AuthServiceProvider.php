@@ -42,15 +42,23 @@ final class AuthServiceProvider extends ServiceProvider
         Passport::refreshTokensExpireIn(CarbonInterval::days(config()->integer('security.passport.refresh_token_ttl_days')));
         Passport::personalAccessTokensExpireIn(CarbonInterval::days(config()->integer('security.passport.personal_token_ttl_days')));
 
-        // Brute-force protection: per e-mail+IP and per IP.
+        // Brute-force protection: per e-mail+IP, per IP, and per account across all IPs.
         RateLimiter::for('auth', function (Request $request): array {
             $perMinute = config()->integer('security.rate_limits.auth_per_minute');
-            $email = $request->string('email')->lower()->toString();
+            $email = $request->string('email')->trim()->lower()->toString();
 
-            return [
+            $limits = [
                 Limit::perMinute($perMinute)->by('auth:'.$email.'|'.$request->ip()),
                 Limit::perMinute($perMinute * 4)->by('auth-ip:'.$request->ip()),
             ];
+
+            // Skipped without an e-mail (e.g. /oauth/token), or every such request would share one bucket.
+            if ($email !== '') {
+                $limits[] = Limit::perHour(config()->integer('security.rate_limits.auth_per_account_per_hour'))
+                    ->by('auth-account:'.$email);
+            }
+
+            return $limits;
         });
     }
 }

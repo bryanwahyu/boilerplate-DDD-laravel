@@ -34,7 +34,7 @@ final class OpenApiTest extends TestCase
         $this->assertEqualsCanonicalizing($registered, $documented);
     }
 
-    public function test_spec_is_public_by_default(): void
+    public function test_spec_is_public_outside_production_by_default(): void
     {
         $this->get('/api/v1/openapi.yaml')
             ->assertOk()

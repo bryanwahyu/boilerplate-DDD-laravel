@@ -74,6 +74,38 @@ final class AuthTest extends TestCase
             ->assertHeader('Retry-After');
     }
 
+    public function test_login_is_rate_limited_per_account_across_ips(): void
+    {
+        config(['security.rate_limits.auth_per_account_per_hour' => 3]);
+
+        foreach (['10.0.0.1', '10.0.0.2', '10.0.0.3'] as $ip) {
+            $this->withServerVariables(['REMOTE_ADDR' => $ip])
+                ->login('jane@example.com', 'nope')
+                ->assertUnauthorized();
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.4'])
+            ->login('JANE@example.com', 'nope')
+            ->assertTooManyRequests();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.4'])
+            ->login('someone-else@example.com', 'nope')
+            ->assertUnauthorized();
+    }
+
+    public function test_login_token_expires_after_the_personal_token_ttl(): void
+    {
+        User::factory()->create(['email' => 'jane@example.com']);
+
+        $expiresAt = $this->jsonString($this->login('jane@example.com'), 'data.expires_at');
+
+        $this->assertEqualsWithDelta(
+            now()->addDays(config()->integer('security.passport.personal_token_ttl_days'))->getTimestamp(),
+            strtotime($expiresAt),
+            60,
+        );
+    }
+
     public function test_logout_revokes_the_token(): void
     {
         User::factory()->create(['email' => 'jane@example.com']);

@@ -143,7 +143,7 @@ Errors use the same shape with `success: false`. Validation errors put field mes
 | POST   | /api/v1/auth/logout  | Bearer | Revokes the current token      |
 | GET    | /api/v1/me           | Bearer | Current user profile           |
 | POST   | /oauth/token         | no     | Passport token endpoint. Throttled |
-| GET    | /api/v1/openapi.yaml | no     | The API contract (set `API_DOCS_PUBLIC=false` to hide) |
+| GET    | /api/v1/openapi.yaml | no     | The API contract (hidden in production unless `API_DOCS_PUBLIC=true`) |
 | GET    | /up                  | no     | Health check                   |
 
 ## OpenAPI and SDK
@@ -157,7 +157,7 @@ When you add an endpoint: add the route, document it in `docs/openapi.yaml`, run
 ## Security defaults
 
 - Passport signing keys are never committed (`.gitignore`, `.dockerignore`). Tests generate throwaway keys.
-- Access tokens expire after 60 minutes, refresh tokens after 14 days, personal tokens after 30 days (`config/security.php`). `passport:purge` runs daily.
+- Access tokens expire after 60 minutes, refresh tokens after 14 days, personal tokens (from `/auth/login`) after 7 days (`config/security.php`). `passport:purge` runs daily.
 - Passport runs headless: only `/oauth/token` is exposed. The authorize and device routes are off until you build those flows.
 - Login is rate limited per e-mail+IP and per IP. Wrong password and unknown e-mail return the same response, and the verifier hashes in both cases so timing does not reveal which accounts exist.
 - All model attributes are guarded unless listed in `$fillable`. `Model::shouldBeStrict()` is on outside production.

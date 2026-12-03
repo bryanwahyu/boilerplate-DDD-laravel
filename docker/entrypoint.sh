@@ -8,10 +8,15 @@ if [ -z "${APP_KEY:-}" ]; then
     exit 1
 fi
 
-if [ "${APP_ENV:-production}" = "production" ] && [ "${APP_DEBUG:-false}" = "true" ]; then
-    echo "Refusing to start: APP_DEBUG=true in production" >&2
-    exit 1
-fi
+# Debug output leaks stack traces and config: only allowed in local development.
+case "$(printf '%s' "${APP_DEBUG:-false}" | tr '[:upper:]' '[:lower:]')" in
+    true|1|on|yes|'(true)')
+        if [ "${APP_ENV:-production}" != "local" ]; then
+            echo "Refusing to start: APP_DEBUG is on with APP_ENV=${APP_ENV:-production}" >&2
+            exit 1
+        fi
+        ;;
+esac
 
 php artisan optimize
 
